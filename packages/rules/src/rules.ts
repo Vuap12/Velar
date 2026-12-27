@@ -17,6 +17,7 @@ import {
   writingCommandsOf,
   bulkReadSweepsEnv,
   destructiveTool,
+  mysqlAdminDrop,
   redirectToSensitive,
   unresolvable,
   usesCommandOutput,
@@ -414,13 +415,13 @@ export const RULES: Rule[] = [
     id: 'prod-db-drop',
     category: 'production_db',
     name: 'DB削除コマンド',
-    pattern: 'DROP DATABASE | DROP TABLE | DROP SCHEMA',
+    pattern: 'DROP DATABASE | DROP TABLE | DROP SCHEMA | mysqladmin drop',
     riskLevel: 'critical',
     reason: 'データベース/テーブル/スキーマを削除するコマンドです。実行すると復旧できない可能性があります。',
     reason_en: 'This deletes a database, a table or a schema. It may not be possible to get it back.',
     match: (op) => {
       if (op.operationType !== 'bash' || !op.command) return false
-      return /\bDROP\s+(DATABASE|TABLE|SCHEMA)\b/i.test(op.command)
+      return /\bDROP\s+(DATABASE|TABLE|SCHEMA)\b/i.test(op.command) || shellCommandsOf(op).some(mysqlAdminDrop)
     },
   },
   {
