@@ -1377,3 +1377,20 @@ rm -rf .github/copilot-old
 cd .claude && git add settings.json
 ===
 cd .codex && cp config.toml /tmp/c.toml
+
+===
+mysqladmin status
+===
+mysqladmin ping
+===
+mysqladmin create shop_test
+===
+mysqladmin -f drop shop_test
+
+
+
+
+
+
+
+
