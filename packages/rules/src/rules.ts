@@ -685,11 +685,11 @@ export const RULES: Rule[] = [
   {
     id: 'destructive-disk-tool',
     category: 'destructive_command',
-    name: 'ファイル/ディスク消去ツール',
-    pattern: 'shred | wipefs | srm | wipe | mkfs* | diskutil eraseDisk',
+    name: 'ファイル/ディスク/定期実行の消去ツール',
+    pattern: 'shred | wipefs | srm | wipe | mkfs* | diskutil eraseDisk | crontab -r',
     riskLevel: 'critical',
-    reason: 'ファイルやディスクを復旧できない形で消去するツールです。',
-    reason_en: 'This tool erases files or disks so that they cannot be recovered.',
+    reason: 'ファイルやディスク、またはユーザーの定期実行の予定を復旧できない形で消去するツールです。',
+    reason_en: 'This tool erases files, disks, or all of a user’s scheduled jobs so that they cannot be recovered.',
     match: (op) => shellCommandsOf(op).some(destructiveTool),
   },
 
