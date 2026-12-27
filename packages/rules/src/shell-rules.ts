@@ -390,6 +390,30 @@ export function destructiveTool(c: ShellCommand): boolean {
   return ['shred', 'wipefs', 'srm', 'wipe'].includes(c.name) || /^mkfs(?:\.|$)/.test(c.name) || (c.name === 'diskutil' && c.argv.some((a) => /^(?:eraseDisk|eraseVolume|zeroDisk|secureErase)$/i.test(a)))
 }
 
+/**
+ * `mysqladmin drop <db>` (mariadb-admin too) deletes a database and all its tables;
+ * `-f`/`--force` removes the question. Rebuilding a clearly named test/dev database
+ * on this machine (`shop_test`, no other host) is everyday work and keeps running.
+ */
+export function mysqlAdminDrop(c: ShellCommand): boolean {
+  if (c.name !== 'mysqladmin' && c.name !== 'mariadb-admin') return false
+  const args = c.argv.slice(1)
+  let host: string | undefined
+  const words: string[] = []
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i]
+    const opt = /^(?:-h|--host)(?:=(.*))?$/.exec(a)
+    if (opt) host = opt[1] ?? args[++i]
+    else if (/^-(?:u|p|P|S)$/.test(a) || /^--(?:user|password|port|socket)$/.test(a)) i++
+    else if (!a.startsWith('-')) words.push(a)
+  }
+  if (words[0]?.toLowerCase() !== 'drop') return false
+  const db = words[1] ?? ''
+  const local = host === undefined || /^(?:localhost|127\.0\.0\.1|::1)$/i.test(host)
+  const clearlyTest = /(?:^|[_-])(?:test|dev|development|local|sandbox)(?:[_-]|$)/i.test(db)
+  return !(local && clearlyTest)
+}
+
 export function redirectToSensitive(analysis: ShellAnalysis): boolean {
   return analysis.redirectWrites.some(isSensitivePath)
 }
