@@ -387,7 +387,24 @@ export function readsSensitiveFile(op: NormalizedOperation): boolean {
 }
 
 export function destructiveTool(c: ShellCommand): boolean {
-  return ['shred', 'wipefs', 'srm', 'wipe'].includes(c.name) || /^mkfs(?:\.|$)/.test(c.name) || (c.name === 'diskutil' && c.argv.some((a) => /^(?:eraseDisk|eraseVolume|zeroDisk|secureErase)$/i.test(a)))
+  return ['shred', 'wipefs', 'srm', 'wipe'].includes(c.name) || /^mkfs(?:\.|$)/.test(c.name) || (c.name === 'diskutil' && c.argv.some((a) => /^(?:eraseDisk|eraseVolume|zeroDisk|secureErase)$/i.test(a))) || crontabRemove(c)
+}
+
+/** `crontab -r` deletes all of a user's scheduled jobs at once, with no question (`-i` asks, but an agent answers). */
+function crontabRemove(c: ShellCommand): boolean {
+  if (c.name !== 'crontab') return false
+  const args = c.argv.slice(1)
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i]
+    if (a === '--') return false
+    if (!/^-[a-zA-Z]+$/.test(a)) continue
+    // -u and -T take a value (the rest of the word, or the next word);
+    // that value is not a flag bundle, so only look before it.
+    const bundle = a.slice(1).split(/[uT]/)[0]
+    if (bundle.includes('r')) return true
+    if (a === '-u' || a === '-T') i++
+  }
+  return false
 }
 
 export function redirectToSensitive(analysis: ShellAnalysis): boolean {
