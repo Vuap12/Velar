@@ -1377,3 +1377,11 @@ rm -rf .github/copilot-old
 cd .claude && git add settings.json
 ===
 cd .codex && cp config.toml /tmp/c.toml
+===
+crontab -l
+===
+crontab -l > crontab.bak
+===
+crontab -T mycron.txt
+===
+crontab -u deploy -l
